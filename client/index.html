@@ -7,6 +7,25 @@
     <link rel="apple-touch-icon" href="/trekbest-logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TrekBest Travel & Tours</title>
+    <script>
+      // After a new deploy, a tab that still holds the old page asks for old
+      // /assets/ files that no longer exist, and the app stays blank.
+      // Reload once to fetch the new page; the flag prevents a reload loop.
+      (function () {
+        var KEY = 'tb-stale-asset-reload';
+        window.addEventListener('error', function (e) {
+          var el = e.target;
+          if (!el || (el.tagName !== 'SCRIPT' && el.tagName !== 'LINK')) return;
+          if ((el.src || el.href || '').indexOf('/assets/') === -1) return;
+          if (sessionStorage.getItem(KEY)) return;
+          sessionStorage.setItem(KEY, '1');
+          location.reload();
+        }, true);
+        window.addEventListener('load', function () {
+          setTimeout(function () { sessionStorage.removeItem(KEY); }, 10000);
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
