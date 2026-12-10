@@ -141,13 +141,33 @@ app.use('/api', (req, res) => {
 // Serve React production build if available
 const clientDist = path.join(__dirname, '..', 'client', 'dist');
 if (fs.existsSync(clientDist)) {
-  app.use(express.static(clientDist));
+  // Cache rules (on Vercel this Express app serves the static files too):
+  // - /assets/* names change on every build, so they can be cached forever.
+  // - index.html must always be re-checked, or browsers keep an old page that
+  //   points to asset files which no longer exist (blank page after a deploy).
+  const NO_CACHE = 'no-cache, must-revalidate';
+  app.use(express.static(clientDist, {
+    setHeaders: (res, filePath) => {
+      const rel = path.relative(clientDist, filePath).split(path.sep).join('/');
+      if (rel.startsWith('assets/')) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (rel.endsWith('.html')) {
+        res.setHeader('Cache-Control', NO_CACHE);
+      }
+    }
+  }));
   // Catch-all route for SPA in Express
   app.use((req, res) => {
     // If request was an API call that somehow reached here, return JSON!
     if (req.url.startsWith('/api') || req.path.startsWith('/api') || req.originalUrl?.startsWith('/api')) {
       return res.status(404).json({ success: false, error: `API endpoint not found: ${req.method} ${req.originalUrl || req.url}` });
     }
+    // A missing file (e.g. an old build's /assets/x.js) is a real 404, not the app page;
+    // otherwise the browser receives HTML where it expected JS/CSS.
+    if (req.path.startsWith('/assets/') || path.extname(req.path)) {
+      return res.status(404).type('text/plain').send('Not found');
+    }
+    res.setHeader('Cache-Control', NO_CACHE);
     res.sendFile(path.join(clientDist, 'index.html'));
   });
 }
