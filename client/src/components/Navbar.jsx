@@ -60,7 +60,8 @@ export default function Navbar({ currentView, onViewChange, invoiceCount = 0, on
             onClick={() => onViewChange('list')}
           >
             <List size={15} style={{ marginRight: 6 }} />
-            <span>All Invoices</span>
+            <span className="lbl-full">All Invoices</span>
+            <span className="lbl-short">Invoices</span>
             {invoiceCount > 0 && (
               <span style={{
                 marginLeft: 6,
@@ -82,7 +83,8 @@ export default function Navbar({ currentView, onViewChange, invoiceCount = 0, on
             onClick={() => onNewInvoiceClick ? onNewInvoiceClick() : onViewChange('builder')}
           >
             <FileText size={15} style={{ marginRight: 6 }} />
-            <span>Create Invoice</span>
+            <span className="lbl-full">Create Invoice</span>
+            <span className="lbl-short">New</span>
           </button>
         </div>
 

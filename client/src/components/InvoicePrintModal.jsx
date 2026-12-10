@@ -51,7 +51,7 @@ export default function InvoicePrintModal({ invoice, onClose }) {
   };
 
   return (
-    <div style={{
+    <div className="tb-modal-overlay" style={{
       position: 'fixed',
       top: 0,
       left: 0,

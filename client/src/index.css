@@ -3176,3 +3176,159 @@ input, select, textarea, button {
   .tb-logout-btn { padding: 8px 10px; }
   .tb-logout-btn span { display: none; }
 }
+
+/* ===== Responsive refinements (mobile / tablet) ===== */
+
+/* Never let a stray wide element widen the whole page on phones.
+   `clip` (not `hidden`) keeps the sticky header working. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Header: let the brand shrink so the tabs + logout always fit. */
+.brand-section,
+.header-right-actions {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .header-right-actions {
+    gap: 8px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .mode-btn svg {
+    display: none;
+  }
+  .mode-btn {
+    padding: 7px 10px;
+    white-space: nowrap;
+  }
+  .brand-logo {
+    height: 36px;
+  }
+  .brand-name {
+    font-size: 1.05rem;
+  }
+  .brand-tagline {
+    display: none;
+  }
+}
+
+@media (max-width: 370px) {
+  .brand-title-wrap {
+    display: none;
+  }
+}
+
+/* Invoice builder: once stacked, every column fills the full width
+   (the desktop grid's align-items:start made the pricing card shrink). */
+@media (max-width: 992px) {
+  .tb-builder-layout {
+    align-items: stretch;
+  }
+}
+
+/* List page header: full-width create button on phones. */
+@media (max-width: 580px) {
+  .tb-list-header {
+    margin-bottom: 18px !important;
+    gap: 12px !important;
+  }
+  .tb-create-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 12px 20px !important;
+  }
+}
+
+/* Stats: compact cards on phones — total on top, paid & pending side by side. */
+@media (max-width: 580px) {
+  .tb-stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tb-stats-grid > .tb-stat-card:first-child {
+    grid-column: 1 / -1;
+  }
+  .tb-stat-card {
+    padding: 14px !important;
+    gap: 12px !important;
+    min-width: 0;
+  }
+  .tb-stat-card > div:first-child {
+    padding: 10px !important;
+    flex-shrink: 0;
+  }
+  .tb-stat-card > div:first-child svg {
+    width: 20px;
+    height: 20px;
+  }
+  .tb-stat-card > div:last-child {
+    min-width: 0;
+  }
+  .tb-stat-card > div:last-child > div:first-child {
+    font-size: 10.5px !important;
+  }
+  .tb-stat-card > div:last-child > div:nth-child(2) {
+    font-size: 1.2rem !important;
+  }
+  .tb-stats-grid > .tb-stat-card:not(:first-child) {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+}
+
+/* Filters: status buttons and sort fill the row evenly on phones. */
+@media (max-width: 640px) {
+  .tb-status-group {
+    flex: 1 1 100%;
+  }
+  .tb-status-group > button {
+    flex: 1;
+    padding: 8px 6px !important;
+  }
+  .tb-sort-wrap {
+    flex: 1 1 100%;
+  }
+  .tb-sort-wrap select {
+    flex: 1;
+    padding: 8px 10px !important;
+  }
+}
+
+/* Tablet: invoice cards in two columns instead of one stretched column. */
+@media (min-width: 581px) and (max-width: 768px) {
+  .tb-mobile-cards {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Print preview: use the whole screen on phones. */
+@media (max-width: 540px) {
+  .tb-modal-overlay {
+    padding: 8px !important;
+    align-items: flex-start !important;
+  }
+  .tb-modal-sheet {
+    max-height: calc(100vh - 16px);
+  }
+}
+
+/* Comfortable tap targets for form fields on touch screens. */
+@media (max-width: 640px) {
+  .tb-builder-layout input,
+  .tb-builder-layout select,
+  .tb-builder-layout textarea {
+    font-size: 16px !important; /* stops iOS from zooming into fields */
+  }
+}
+
+/* Short tab labels on phones so header fits on one line. */
+.lbl-short { display: none; }
+@media (max-width: 480px) {
+  .lbl-full { display: none; }
+  .lbl-short { display: inline; }
+}

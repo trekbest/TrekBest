@@ -70,7 +70,7 @@ export default function InvoiceListView({
   return (
     <div className="tb-page-container">
       {/* Header & New Invoice Button */}
-      <div style={{
+      <div className="tb-list-header" style={{
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
@@ -94,6 +94,7 @@ export default function InvoiceListView({
         </div>
 
         <button
+          className="tb-create-btn"
           onClick={onCreateNew}
           style={{
             display: 'flex',
@@ -113,14 +114,14 @@ export default function InvoiceListView({
           onMouseOver={(e) => e.currentTarget.style.transform = 'translateY(-1px)'}
           onMouseOut={(e) => e.currentTarget.style.transform = 'translateY(0)'}
         >
-          <Plus size={17} /> + Create New Invoice
+          <Plus size={17} /> Create New Invoice
         </button>
       </div>
 
       {/* Metrics Cards */}
       <div className="tb-stats-grid">
         {/* Total Invoiced */}
-        <div style={{
+        <div className="tb-stat-card" style={{
           background: 'var(--tb-dark-card)',
           padding: 22,
           borderRadius: 14,
@@ -153,7 +154,7 @@ export default function InvoiceListView({
         </div>
 
         {/* Paid / Collected */}
-        <div style={{
+        <div className="tb-stat-card" style={{
           background: 'var(--tb-dark-card)',
           padding: 22,
           borderRadius: 14,
@@ -186,7 +187,7 @@ export default function InvoiceListView({
         </div>
 
         {/* Pending Due */}
-        <div style={{
+        <div className="tb-stat-card" style={{
           background: 'var(--tb-dark-card)',
           padding: 22,
           borderRadius: 14,
@@ -251,7 +252,7 @@ export default function InvoiceListView({
 
         <div className="tb-filter-actions" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           {/* Status filter buttons */}
-          <div style={{ display: 'flex', gap: 6, background: 'var(--tb-dark)', padding: 4, borderRadius: 8, border: '1px solid var(--tb-card-border)' }}>
+          <div className="tb-status-group" style={{ display: 'flex', gap: 6, background: 'var(--tb-dark)', padding: 4, borderRadius: 8, border: '1px solid var(--tb-card-border)' }}>
             {['ALL', 'Paid', 'Pending', 'Draft'].map(status => (
               <button
                 key={status}
@@ -274,7 +275,7 @@ export default function InvoiceListView({
           </div>
 
           {/* Sort By */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div className="tb-sort-wrap" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Sort:</span>
             <select
               value={sortBy}
