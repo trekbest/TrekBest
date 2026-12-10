@@ -49,8 +49,9 @@ function convertPlaceholders(sql) {
 let dbInterface;
 
 const isVercel = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
-const NEON_DEFAULT_DB_URL = "postgresql://neondb_owner:npg_h7MYdtB6vwlJ@ep-curly-bread-b5i4u7el-pooler.c-7.us-east-2.aws.neon.tech/neondb?sslmode=require";
-const activeDbUrl = process.env.DATABASE_URL || (isVercel ? NEON_DEFAULT_DB_URL : null);
+// The connection string must come from the environment (Vercel project settings or .env);
+// never hardcode credentials here, this repository is public.
+const activeDbUrl = process.env.DATABASE_URL || null;
 const hasCloudDb = Boolean(activeDbUrl || (process.env.PG_HOST && process.env.PG_HOST !== 'localhost'));
 
 function loadFallbackData() {

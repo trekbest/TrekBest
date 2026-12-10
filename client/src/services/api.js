@@ -2,16 +2,56 @@
 // Communicates with Node.js Express backend (proxied via Vite or port 4000)
 
 const API_BASE = '/api';
+const TOKEN_KEY = 'trekbest_admin_token';
+
+// Admin session token (issued by POST /api/auth/login, valid 7 days)
+export const auth = {
+  getToken: () => localStorage.getItem(TOKEN_KEY),
+  setToken: (token) => localStorage.setItem(TOKEN_KEY, token),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
+};
+
+// Fired when the server rejects the saved token, so the app can show the login screen.
+export const AUTH_EXPIRED_EVENT = 'trekbest:auth-expired';
+
+// fetch() that attaches the admin token to every API call.
+function fetch(url, options = {}) {
+  const token = auth.getToken();
+  const headers = { ...(options.headers || {}) };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return window.fetch(url, { ...options, headers });
+}
 
 async function handleResponse(response) {
+  if (response.status === 401) {
+    auth.clear();
+    window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
+  }
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || `Request failed with status ${response.status}`);
+    throw new Error(errorData.error || errorData.message || `Request failed with status ${response.status}`);
   }
   return response.json();
 }
 
 export const api = {
+  // Auth
+  login: async (password) => {
+    const res = await window.fetch(`${API_BASE}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Login failed (${res.status})`);
+    auth.setToken(data.token);
+    return data;
+  },
+
+  checkSession: async () => {
+    return handleResponse(await fetch(`${API_BASE}/auth/me`));
+  },
+
   // Packages
   getPackages: async (filters = {}) => {
     const query = new URLSearchParams();

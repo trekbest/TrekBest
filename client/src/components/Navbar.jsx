@@ -1,7 +1,7 @@
 import React from 'react';
-import { FileText, List } from 'lucide-react';
+import { FileText, List, LogOut } from 'lucide-react';
 
-export default function Navbar({ currentView, onViewChange, invoiceCount = 0, onNewInvoiceClick }) {
+export default function Navbar({ currentView, onViewChange, invoiceCount = 0, onNewInvoiceClick, onLogout }) {
   return (
     <header className="app-header">
       <div
@@ -86,6 +86,12 @@ export default function Navbar({ currentView, onViewChange, invoiceCount = 0, on
           </button>
         </div>
 
+        {onLogout && (
+          <button className="tb-logout-btn" onClick={onLogout} title="Log out">
+            <LogOut size={15} />
+            <span>Logout</span>
+          </button>
+        )}
       </div>
     </header>
   );

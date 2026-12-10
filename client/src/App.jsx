@@ -6,9 +6,47 @@ import InvoicePrintModal from './components/InvoicePrintModal';
 import ConfirmModal from './components/ConfirmModal';
 import SuccessModal from './components/SuccessModal';
 import { useToast } from './context/ToastContext';
-import { api } from './services/api';
+import LoginScreen from './components/LoginScreen';
+import { api, auth, AUTH_EXPIRED_EVENT } from './services/api';
 
+// Shows the login screen until a valid admin token is present.
 export default function App() {
+  // 'checking' | 'in' | 'out'
+  const [session, setSession] = useState(auth.getToken() ? 'checking' : 'out');
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    if (session !== 'checking') return;
+    api.checkSession()
+      .then(() => setSession('in'))
+      .catch(() => setSession('out'));
+  }, [session]);
+
+  useEffect(() => {
+    const onExpired = () => {
+      setNotice('Your session expired. Please log in again.');
+      setSession('out');
+    };
+    window.addEventListener(AUTH_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired);
+  }, []);
+
+  if (session === 'checking') return <div className="tb-login-page" />;
+  if (session === 'out') {
+    return <LoginScreen notice={notice} onLoggedIn={() => { setNotice(''); setSession('in'); }} />;
+  }
+  return (
+    <InvoiceApp
+      onLogout={() => {
+        auth.clear();
+        setNotice('');
+        setSession('out');
+      }}
+    />
+  );
+}
+
+function InvoiceApp({ onLogout }) {
   const toast = useToast();
 
   // 'list' | 'builder'
@@ -152,6 +190,7 @@ export default function App() {
         }}
         invoiceCount={invoices.length}
         onNewInvoiceClick={handleNewInvoice}
+        onLogout={onLogout}
       />
 
       {/* Main App Body */}

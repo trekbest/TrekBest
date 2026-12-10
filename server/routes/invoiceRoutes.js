@@ -1,5 +1,9 @@
 const express = require('express');
+const { requireAdmin } = require('../middleware/auth');
 const router = express.Router();
+
+// Every invoice route is admin-only.
+router.use(requireAdmin);
 const invoiceController = require('../controllers/invoiceController');
 
 router.get('/', invoiceController.getAllInvoices);

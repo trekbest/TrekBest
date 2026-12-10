@@ -3079,3 +3079,100 @@ input, select, textarea, button {
 }
 
 
+
+/* ===== Admin Login & Logout ===== */
+.tb-login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: radial-gradient(circle at 50% 0%, var(--tb-forest-light) 0%, var(--tb-dark) 60%);
+}
+
+.tb-login-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--tb-dark-card);
+  border: 1px solid var(--tb-card-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+}
+
+.tb-login-logo { height: 64px; align-self: center; border-radius: var(--radius-sm); }
+.tb-login-brand { font-size: 28px; }
+.tb-login-sub { color: var(--text-muted); font-size: 13px; margin-bottom: 8px; }
+
+.tb-login-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.tb-login-input-wrap { position: relative; }
+.tb-login-input-wrap input {
+  width: 100%;
+  padding: 12px 44px 12px 14px;
+  background: var(--tb-input-bg);
+  border: 1px solid var(--tb-input-border);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  font-size: 15px;
+  font-family: var(--font-body);
+}
+.tb-login-input-wrap input:focus { outline: none; border-color: var(--tb-orange); box-shadow: 0 0 0 3px var(--tb-orange-light); }
+
+.tb-login-eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px;
+  display: flex;
+}
+
+.tb-login-error,
+.tb-login-notice {
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  text-align: left;
+}
+.tb-login-error { background: var(--tb-red-light); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.35); }
+.tb-login-notice { background: var(--tb-orange-light); color: #FDBA8C; border: 1px solid rgba(242, 92, 5, 0.3); }
+
+.tb-login-card .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.tb-logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--tb-card-border);
+  color: var(--text-muted);
+  border-radius: 20px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tb-logout-btn:hover { color: var(--tb-red); border-color: var(--tb-red); }
+
+@media (max-width: 640px) {
+  .tb-logout-btn { padding: 8px 10px; }
+  .tb-logout-btn span { display: none; }
+}

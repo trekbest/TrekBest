@@ -6,13 +6,27 @@ const fs = require('fs');
 
 // Ensure database initializes and seeds
 const db = require('./config/db');
+const { requireAdmin, checkPassword, issueToken, verifyToken, getBearer, isAuthConfigured } = require('./middleware/auth');
+const { loginLimit } = require('./middleware/limits');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-// Middleware
-app.use(cors());
-app.use(express.json());
+// Vercel sits in front of the app; trust its forwarded client IP.
+app.set('trust proxy', true);
+
+// CORS: browsers on other websites may only call this API if their origin is listed.
+// Same-origin requests (the app itself) don't need CORS and always work.
+const allowedOrigins = new Set([
+  'http://localhost:5173',
+  'http://localhost:4000',
+  'https://trek-best.vercel.app',
+  ...(process.env.ALLOWED_ORIGINS || '').split(',').map(o => o.trim()).filter(Boolean)
+]);
+app.use(cors({
+  origin: (origin, cb) => cb(null, !origin || allowedOrigins.has(origin))
+}));
+app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 // Serve static assets (logos, images, etc.)
@@ -49,8 +63,27 @@ app.get(['/api/health', '/health'], (req, res) => {
   });
 });
 
-// Database Health & Persistence Status
-app.get(['/api/db-status', '/db-status'], async (req, res) => {
+// Admin login: exchange ADMIN_PASSWORD for a signed 7-day token.
+app.post(['/api/auth/login', '/auth/login'], loginLimit, (req, res) => {
+  if (!isAuthConfigured()) {
+    return res.status(503).json({ success: false, error: 'Admin login is not configured. Set ADMIN_PASSWORD on the server.' });
+  }
+  if (!checkPassword(req.body?.password)) {
+    return res.status(401).json({ success: false, error: 'Wrong password' });
+  }
+  const { token, expiresAt } = issueToken();
+  res.json({ success: true, token, expiresAt });
+});
+
+// Lets the client check whether its saved token is still valid.
+app.get(['/api/auth/me', '/auth/me'], (req, res) => {
+  const data = verifyToken(getBearer(req));
+  if (!data) return res.status(401).json({ success: false, error: 'Login required' });
+  res.json({ success: true, role: data.role, expiresAt: data.exp });
+});
+
+// Database Health & Persistence Status (admin only: reveals infrastructure details)
+app.get(['/api/db-status', '/db-status'], requireAdmin, async (req, res) => {
   try {
     const isVercel = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
     const dbStatus = db.getDbStatus ? await db.getDbStatus() : { status: 'unknown' };
@@ -88,7 +121,7 @@ mountRoutes('');
 
 // SMTP Email Health & Verification Route
 const { testSmtpConnection, isSmtpConfigured } = require('./config/email');
-app.get(['/api/email/status', '/email/status'], async (req, res) => {
+app.get(['/api/email/status', '/email/status'], requireAdmin, async (req, res) => {
   const configured = isSmtpConfigured();
   if (!configured) {
     return res.json({
